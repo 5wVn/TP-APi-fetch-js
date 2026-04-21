@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>StockMaster</title>
+    <style>
+        .promo { color: red; font-weight: bold; }
+        .electro { font-weight: bold; }
+    </style>
+</head>
+<body style="justify-self: center; padding-top: 5rem; font-family: Arial, Helvetica, sans-serif;background-color:rgb(40, 43, 56);color: azure;text-align: center;">
+    <h1 style="font-size: xxx-large;font-weight: 700;">Gestion de Stock</h1>
+    <div style="margin-bottom: 3rem;">
+        <button style="color: #55204b;border-style: solid; border-color: #55204b;border-width: 3px; font-size: large; padding: 0.5rem; border-radius: 0.5rem;background-color: rgb(198, 80, 167);" onclick="filtrer(null)">Tout</button>
+        <button style="color: #55204b;border-style: solid; border-color: #55204b;border-width: 3px; font-size: large; padding: 0.5rem; border-radius: 0.5rem;background-color: rgb(198, 80, 167);" onclick="filtrer('Electronique')">Electronique</button>
+        <button style="color: #55204b;border-style: solid; border-color: #55204b;border-width: 3px; font-size: large; padding: 0.5rem; border-radius: 0.5rem;background-color: rgb(198, 80, 167);" onclick="filtrer('Electromenager')">Electromenager</button>
+        <button style="color: #55204b;border-style: solid; border-color: #55204b;border-width: 3px; font-size: large; padding: 0.5rem; border-radius: 0.5rem;background-color: rgb(198, 80, 167);" onclick="filtrer('Promotion')">Promotion</button>
+    </div>
+    <div style="text-align:center ;background-color: #212129;border-radius: 1rem;padding: 2rem;" id="app">Chargement...</div>
+
+    <script>
+        //on crée un tableau pour pouvoir filtrer
+        const stock = [
+            { nom: "TV LED", prix: 400, cat: "Electronique" },
+            { nom: "Micro-onde", prix: 120, cat: "Electromenager" },
+            { nom: "Smartphone", prix: 800, cat: "Electronique" },
+            { nom: "Lave-linge", prix: 300, cat: "Electromenager" },
+            { nom: "PS5", prix: 200, cat: "Promotion" },
+        ];        
+
+        async function apiService(cat, stock) {
+            await new Promise(r => setTimeout(r, 500));
+
+            //si jamais pas de catégorie renseignée, on retourne stock
+            if (cat == null) {
+                return stock;
+            }
+            //on filtre sur les catégories
+            return stock.filter(p => p.cat === cat);
+        }
+
+        //fonction pour afficher les produits sur le frontend
+        function uiManager(produits) {
+            const container = document.getElementById('app');
+            container.innerHTML = '';
+            produits.forEach(p => {
+                const item = document.createElement('div');
+                item.textContent = `${p.nom} - ${p.prix}€`;
+                if (p.cat === "Promotion") {
+                    item.classList.add('promo');
+                    item.textContent += ' Promo';
+                } else if (p.cat === "Electronique" || p.cat === "Electromenager") {
+                    item.classList.add('electro');
+                }
+                container.appendChild(item);
+            });
+        }
+        //la fonction appelée par les boutons, 
+        function filtrer(cat) {
+            apiService(cat,stock).then(uiManager);
+        }
+        //on initialise la fonction pour avoir stock ou "tout" par defaut sur le site
+        filtrer(null);
+        
+        function ajouterItem() {
+            // Récupération des valeurs du formulaire
+            const nom1 = document.getElementById("inputNom").value;
+            const prix1 = document.getElementById("inputPrix").value;
+            const cat1 = document.getElementById("inputCat").value;
+
+
+            // Création d'un objet pour stocker les données
+            const nouvelItem = {
+                nom: nom1,
+                prix: prix1,
+                cat: cat1,
+            };
+
+            // Ajout au tableau JS
+            stock.push(nouvelItem);
+            filtrer(null);
+        }
+    </script>
+    <h3>Ajouter un item</h3>
+    <form style="margin-top: 1rem; padding: 1rem;background-color: #212129; border-radius: 1rem;" action="createItem" method="post">
+        <label for="nom">Nom:</label>
+        <input type="text" id="inputNom" name="nom" required>
+
+        <label for="prix">Prix:</label>
+        <input type="number" id="inputPrix" name="inputPrix" required>
+
+        <label for="cat">Catégorie:</label>
+        <input type="text" id="inputCat" name="cat" ></input>
+
+        <button type="button" onclick="ajouterItem()">Ajouter</button>
+    </form>
+
+</body>
+</html>
